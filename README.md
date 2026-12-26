@@ -8,9 +8,11 @@ The site is fully static. A small Node script turns the docs of the fire reposit
 
 ```
 build.mjs              generator: read fire → render docs → write dist/
-src/site.config.mjs    content & structure: nav, hero slides, features, screenshots, doc sections
+src/site.config.mjs    content & structure: nav, hero, language chapters, screenshots, doc sections
+src/snippets/          the programs of the home page (*.fire) and what they print (*.out)
+scripts/snippets.mjs   runs the snippets with forge and writes or checks the *.out files
 src/templates.mjs      page templates (layout, home, download, docs)
-src/biscuit.mjs        draws a .biscuit circuit as SVG (hero slide)
+src/biscuit.mjs        draws a .biscuit circuit as SVG (home page)
 src/assets/            style.css, main.js, logo.svg
 public/                copied 1:1 into dist/ (favicon, CNAME …)
 fixtures/              sample release data to preview the download page offline
@@ -19,11 +21,11 @@ fixtures/              sample release data to preview the download page offline
 
 | Page | Source |
 | --- | --- |
-| `/` | hero slides from `src/site.config.mjs` + the latest entries of `news/` |
-| `/explore.html` | toolchain, features, screenshots (`src/site.config.mjs`, `screenshots/` of fire) |
+| `/` | hero, the tour through the language and the toolchain (`src/site.config.mjs`, `src/snippets/`) + the latest entries of `news/` |
+| `/explore.html` | what to build, toolchain, targets, screenshots (`src/site.config.mjs`, `screenshots/` of fire) |
 | `/news.html` | all entries of `news/` + the GitHub releases of fire |
 | `/download.html` | GitHub releases of `what3var/fire`, fetched **at build time** |
-| `/docs/…` | `docs/language/*.md`, `docs/*.md`, `src/fire.Editor/Help/*.md` of fire |
+| `/docs/…` | the folders of `docs/` of fire (`docSections` in `src/site.config.mjs`) |
 
 The docs are not copied into this repository. Every build takes them from the default branch of `what3var/fire`.
 
@@ -42,6 +44,15 @@ Everything after it only appears on the news page.
 ```
 
 `draft: true` in the header keeps an entry off the site. New GitHub releases of fire appear as entries by themselves.
+
+## The code on the home page
+
+Every program in `src/snippets/` is complete, and the page shows what it really prints. After changing one, or when the language changed:
+
+```bash
+FORGE=/path/to/forge npm run snippets              # run them, write the .out files
+FORGE=/path/to/forge npm run snippets -- --check   # only compare
+```
 
 ## Local
 

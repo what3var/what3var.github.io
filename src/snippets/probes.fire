@@ -1,0 +1,14 @@
+class Heater {
+    public int Power = 10
+}
+var heater = new Heater()
+
+// watch a member, without touching the class
+probe heater.Power changed {
+    print(name + ": " + old + " -> " + value)
+}
+probe heater.Power changing (int old, int next) => next <= 100
+
+heater.Power = 60
+heater.Power = 500              // refused
+print(heater.Power)

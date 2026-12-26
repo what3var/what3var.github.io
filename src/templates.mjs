@@ -1,7 +1,7 @@
 import path from "node:path";
 import hljs from "highlight.js";
 import fs from "node:fs";
-import { site, nav, toolchain, heroSlides, heroInterval, newsOnHome, pitch, whyFire, platforms, platformFootnote, honest, buildWhat, targets } from "./site.config.mjs";
+import { site, nav, toolchain, hero, chapters, alsoInside, crossSection, sparkSection, circuitSection, newsOnHome, pitch, whyFire, platforms, platformFootnote, honest, buildWhat, targets, screenshots } from "./site.config.mjs";
 import { biscuitSvg } from "./biscuit.mjs";
 
 export const esc = (s = "") => String(s)
@@ -30,6 +30,7 @@ const ICONS = {
   linux: '<path d="M12 3c-2.2 0-3.5 1.8-3.5 4.5 0 1.6-.4 2.6-1.5 4S5 14.6 5 16.5C5 19 7 21 12 21s7-2 7-4.5c0-1.9-.9-3.6-2-5s-1.5-2.4-1.5-4C15.5 4.8 14.2 3 12 3z"/><circle cx="10.5" cy="8" r=".6"/><circle cx="13.5" cy="8" r=".6"/>',
   macos: '<path d="M16.5 12.6c0-2.6 2.1-3.5 2.2-3.6a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9A5 5 0 0 0 3.4 9.6c-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5s1.7-.8 3.3-.8 2 .8 3.4.8 2.2-1.3 3-2.5a10.5 10.5 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.4-4.4zM14 5.2A4.2 4.2 0 0 0 15 2a4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3.1A3.6 3.6 0 0 0 14 5.2z"/>',
   file: '<path d="M14 3H6v18h12V7zM14 3v4h4"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -117,9 +118,11 @@ ${body}
 
 // ---------------------------------------------------------------- home
 // keywords of fire that C# does not have; only plain code text is touched, not strings or comments
-const FIRE_KEYWORDS = /\b(take|taking|sync|leave|terminate|delete|unit|prefixed|unprefixed|coerce|probe|selector|destruct|construct)\b/g;
+const FIRE_KEYWORDS = /\b(take|taking|handover|sync|defined|trust|record|actor|func|until|fire(?= with\b)|changed|changing|silence|process(?= \w)|leave|terminate|delete|unit|prefixed|unprefixed|coerce|probe|selector|destruct|construct)\b/g;
 export function fireKeywords(html) {
   let depth = 0;
+  // a unit belongs to its number: 42km, 5min
+  html = html.replace(/(<span class="hljs-number">[^<]*)<\/span>([a-zµΩ]+\d?)/gi, "$1$2</span>");
   return html.split(/(<[^>]+>)/).map((part) => {
     if (part.startsWith("</")) { depth--; return part; }
     if (part.startsWith("<")) { depth++; return part; }
@@ -130,21 +133,21 @@ export function fireKeywords(html) {
   }).join("");
 }
 
-// highlights line by line, so lines outside `focus` ([first, last], 1-based) can be dimmed
-function codeLines(code, focus, language = "csharp") {
-  return code.split("\n").map((l, i) => {
-    const plain = hljs.highlight(l, { language }).value;
-    const html = (language === "csharp" ? fireKeywords(plain) : plain) || " ";
-    const dim = focus && (i + 1 < focus[0] || i + 1 > focus[1]);
-    return focus ? `<span class="ln${dim ? " dim" : ""}">${html}</span>` : html;
-  }).join(focus ? "" : "\n");
-}
+const flame = (title) => esc(title).replace(/\{(.+?)\}/, "<em>$1</em>");
+const highlight = (code, language = "csharp") => {
+  const html = hljs.highlight(code, { language }).value;
+  return language === "csharp" ? fireKeywords(html) : html;
+};
+const windowBar = (file) => `<div class="window-bar"><span></span><span></span><span></span><em>${esc(file)}</em></div>`;
 
-function insetWindow(inset, fireRoot) {
-  const body = inset.shot
-    ? `<img src="assets/shots/${path.basename(inset.shot)}" alt="${esc(inset.file)}">`
-    : biscuitSvg(fs.readFileSync(path.join(fireRoot, inset.biscuit), "utf8"));
-  return `<div class="window window-inset"><div class="window-bar"><span></span><span></span><span></span><em>${esc(inset.file)}</em></div><div class="inset-body">${body}</div></div>`;
+// a program of src/snippets with what it prints
+const SNIPPETS = new URL("./snippets/", import.meta.url);
+function program(name) {
+  const read = (ext) => fs.readFileSync(new URL(name + ext, SNIPPETS), "utf8").trimEnd();
+  return `<div class="window">${windowBar(`${name}.fire`)}
+    <pre tabindex="0"><code class="hljs">${highlight(read(".fire"))}</code></pre>
+    <div class="output"><span>Output</span><pre tabindex="0">${esc(read(".out"))}</pre></div>
+  </div>`;
 }
 
 // the news as a timeline; `full` shows the whole text (news page), otherwise the teaser
@@ -164,69 +167,110 @@ export function newsList(entries, { full = false, out = "index.html" } = {}) {
 
 export function home({ version, news, fireRoot }) {
   const out = "index.html";
+  const latest = news[0];
+  const entries = [
+    { href: "download.html", icon: "download", title: "Download", text: `${version}, free and open source`, main: true },
+    { href: "news.html", icon: "news", title: "News", text: latest ? latest.title : "What changed lately" },
+    { href: "docs/index.html", icon: "book", title: "Docs", text: "First steps and the whole language" },
+  ];
+  const shot = (file) => `assets/shots/${path.basename(file)}`;
+  const has = (file) => fs.existsSync(path.join(fireRoot, file));
+  const shots = sparkSection.shots.filter(has);
+  const circuit = has(circuitSection.biscuit) ? biscuitSvg(fs.readFileSync(path.join(fireRoot, circuitSection.biscuit), "utf8")) : "";
   const body = `
-<section class="hero" data-hero data-interval="${heroInterval}" aria-roledescription="carousel" aria-label="What fire is about">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <a class="pill" href="download.html"><span class="pill-dot"></span>${esc(version)} · early and half-baked, on purpose ${icon("arrow")}</a>
-      <div class="h1-logo"><img src="assets/logo.svg" alt="" width="54" height="72"></div>
-      <div class="slides slides-text" data-slides="text">${heroSlides.map((sl, i) => {
-        const title = esc(sl.title).replace(/\{(.+?)\}/, "<em>$1</em>");
-        // only the first slide is the page's h1; the others look the same
-        const h = i === 0 ? `<h1>${title}</h1>` : `<p class="h1" role="heading" aria-level="2">${title}</p>`;
-        return `
-        <div class="slide${i === 0 ? " is-active" : ""}" id="hero-slide-${i}"${i ? " aria-hidden=\"true\" inert" : ""}>${h}<p class="lead">${esc(sl.text)}</p></div>`;
-      }).join("")}
-        <canvas class="pixels" aria-hidden="true"></canvas>
+<section class="hero">
+  <canvas class="hero-fire" data-fire aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>${flame(hero.title)}</h1>
+        <p class="lead">${esc(hero.text)}</p>
       </div>
-      <div class="slide-ctrl" data-slide-ctrl hidden>
-        ${heroSlides.map((sl, i) => `<button type="button" class="slide-dot" data-goto="${i}" aria-controls="hero-slide-${i}" aria-label="Show: ${esc(sl.title.replace(/[{}]/g, ""))}"${i === 0 ? ' aria-current="true"' : ""}><span></span></button>`).join("")}
-        <button type="button" class="slide-pause" data-pause aria-label="Pause the slides" aria-pressed="false"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>
-      </div>
-      <div class="cta">
-        <a class="btn btn-primary" href="download.html">${icon("download")} Download ${esc(version)}</a>
-        <a class="btn btn-ghost" href="explore.html">${icon("compass")} Explore</a>
-      </div>
-      <p class="hero-meta">${platforms.map((p) => esc(p.name) + (p.star ? "*" : "")).join(" · ")}</p>
+      <div class="hero-code">${program(hero.code)}</div>
     </div>
-    <div class="hero-code">
-      <div class="slides slides-visual" data-slides="visual">${heroSlides.map((sl, i) => `
-        <div class="slide${i === 0 ? " is-active" : ""}"${i ? ' aria-hidden="true" inert' : ""}>
-          ${sl.inset ? `<div class="stack">${insetWindow(sl.inset, fireRoot)}` : ""}
-          <div class="window${sl.shot ? " window-shot" : ""}${sl.inset ? " window-sm" : ""}">
-            <div class="window-bar"><span></span><span></span><span></span><em>${esc(sl.file)}</em></div>
-            ${sl.shot
-              ? `<img src="assets/shots/${path.basename(sl.shot)}" alt="${esc(sl.file)}" width="1920" height="1080">`
-              : `<pre><code class="hljs">${codeLines(sl.code, sl.focus, sl.lang)}</code></pre>`}
-          </div>${sl.inset ? "</div>" : ""}
-        </div>`).join("")}
-        <canvas class="pixels" aria-hidden="true"></canvas>
+    <nav class="entries" aria-label="Start here">${entries.map((e) => `
+      <a class="entry${e.main ? " entry-main" : ""}" href="${e.href}">${icon(e.icon)}<span><strong>${e.title}</strong><small>${esc(e.text)}</small></span></a>`).join("")}
+    </nav>
+  </div>
+</section>
+
+<section class="tour" id="language" aria-label="The language">
+  <div class="wrap tour-grid">
+    <nav class="tour-nav" aria-label="Features of the language" data-tour>
+      <ul>${chapters.map((c) => `<li><a href="#${c.id}">${esc(c.nav)}</a></li>`).join("")}</ul>
+    </nav>
+    <div class="chapters">
+      <header class="section-head">
+        <h2>Looks like C#. Behaves like {fire}.</h2>
+        <p>Some things are designed differently on purpose. Every program below is complete, and the output is what it really prints.</p>
+      </header>
+      ${chapters.map((c) => `
+      <article class="chapter" id="${c.id}">
+        <div class="chapter-text">
+          <h3>${flame(c.title)}</h3>
+          <p>${esc(c.text)}</p>
+          <a class="text-link" href="${c.docs}">More about ${esc(c.nav.toLowerCase())} ${icon("arrow")}</a>
+        </div>
+        ${program(c.code)}
+      </article>`).join("")}
+      <div class="also">
+        <h3>Also in the language</h3>
+        <ul>${alsoInside.map((a) => `<li><a href="${a.docs}"><strong>${esc(a.name)}</strong> ${esc(a.text)}</a></li>`).join("")}</ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section why" id="why">
-  <div class="wrap">
-    <header class="section-head">
-      <p class="eyebrow">${esc(pitch.eyebrow)}</p>
-      <h2>${esc(pitch.title).replace(/\{(.+?)\}/, "<em>$1</em>")}</h2>
-      <p>${esc(pitch.text)}</p>
-    </header>
-    <div class="features why-grid">
-      ${whyFire.map((w) => `
-      <article class="feature why-card">
-        <div class="feature-icon">${icon(w.icon)}</div>
-        <p class="why-problem">${esc(w.problem)}</p>
-        <h3>${esc(w.title)}</h3>
-        <p>${esc(w.text)}</p>
-      </article>`).join("")}
-    </div>
-    <div class="platform-strip" aria-label="Platforms">
-      <ul>${platforms.map((p) => `<li>${esc(p.name)}${p.star ? "<sup>*</sup>" : ""}</li>`).join("")}</ul>
+<section class="section section-alt" id="cross">
+  <div class="wrap split">
+    <div>
+      <h2>${flame(crossSection.title)}</h2>
+      <p>${esc(crossSection.text)}</p>
+      <ul class="platform-list" aria-label="Platforms">${platforms.map((p) => `<li>${esc(p.name)}${p.star ? "<sup>*</sup>" : ""}</li>`).join("")}</ul>
       <p class="footnote">${esc(platformFootnote)}</p>
     </div>
+    <div class="window">${windowBar(crossSection.file)}
+      <pre tabindex="0"><code class="hljs">${highlight(crossSection.code, "bash")}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="spark">
+  <div class="wrap">
+    <header class="section-head">
+      <h2>${flame(sparkSection.title)}</h2>
+      <p>${esc(sparkSection.text)}</p>
+    </header>
+    <div class="spark-shots">${shots.map((f) => `
+      <a href="explore.html#screenshots"><img src="${shot(f)}" alt="${esc(shotAlt(f))}" loading="lazy" width="1600" height="1000"></a>`).join("")}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="circuits">
+  <div class="wrap split">
+    <div>
+      <h2>${flame(circuitSection.title)}</h2>
+      <p>${esc(circuitSection.text)}</p>
+      <a class="text-link" href="${circuitSection.docs}">More about circuits ${icon("arrow")}</a>
+    </div>
+    <div class="stack">
+      ${circuit ? `<div class="window">${windowBar(path.basename(circuitSection.biscuit))}<div class="inset-body">${circuit}</div></div>` : ""}
+      <div class="window">${windowBar(circuitSection.file)}
+        <pre tabindex="0"><code class="hljs">${highlight(circuitSection.code)}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section news" id="news">
+  <div class="wrap news-grid">
+    <header class="section-head news-head">
+      <h2>What changed lately.</h2>
+      <p>fire moves fast right now. The details are in the commits and the docs.</p>
+      <a class="btn btn-ghost" href="news.html">All news ${icon("arrow")}</a>
+    </header>
+    ${news.length ? newsList(news.slice(0, newsOnHome)) : `<p class="muted">No news yet.</p>`}
   </div>
 </section>
 
@@ -237,28 +281,18 @@ export function home({ version, news, fireRoot }) {
       <p>${esc(honest.text)}</p>
     </div>
   </div>
-</section>
-
-<section class="section news" id="news">
-  <div class="wrap news-grid">
-    <header class="section-head news-head">
-      <p class="eyebrow">News</p>
-      <h2>What changed lately.</h2>
-      <p>fire moves fast right now. Here is what is new — the details are in the commits and the docs.</p>
-      <a class="btn btn-ghost" href="news.html">All news ${icon("arrow")}</a>
-    </header>
-    ${news.length ? newsList(news.slice(0, newsOnHome)) : `<p class="muted">No news yet.</p>`}
-  </div>
-</section>`;
-  return layout({ out, title: "fire — a language with its very own character", body, bodyClass: "page-home" });
+</section>`.replace("Behaves like {fire}.", "Behaves like <em>fire</em>.");
+  return layout({ out, title: "fire: a language with its very own character", body, bodyClass: "page-home" });
 }
 
-export function explore({ version, features, screenshots }) {
+const shotAlt = (file) => { const s = screenshots.find((x) => x.file === file); return s ? `spark: ${s.title}. ${s.text}` : "spark"; };
+
+export function explore({ version, screenshots }) {
   const out = "explore.html";
   const shots = screenshots.map((s, i) => `
       <figure class="shot${i === 0 ? " shot-wide" : ""}">
         <button type="button" class="shot-btn" data-lightbox="${i}">
-          <img src="assets/shots/${path.basename(s.file)}" alt="${esc(s.title)}" loading="lazy" width="1920" height="1080">
+          <img src="assets/shots/${path.basename(s.file)}" alt="${esc(s.title)}" loading="lazy" width="1600" height="1000">
         </button>
         <figcaption><strong>${esc(s.title)}</strong> ${esc(s.text)}</figcaption>
       </figure>`).join("");
@@ -298,19 +332,19 @@ export function explore({ version, features, screenshots }) {
   </div>
 </section>
 
-<section class="section" id="features">
+<section class="section" id="why">
   <div class="wrap">
     <header class="section-head">
-      <p class="eyebrow">The language</p>
-      <h2>Familiar syntax, deliberately different ideas.</h2>
-      <p>Heavily leaning on C#, but some things are designed differently on purpose. Some are weird, others are beautiful — or simply dangerous.</p>
+      <h2>${flame(pitch.title)}</h2>
+      <p>${esc(pitch.text)}</p>
     </header>
-    <div class="features">
-      ${features.map((f) => `
-      <article class="feature">
-        <div class="feature-icon">${icon(f.icon)}</div>
-        <h3>${esc(f.title)}</h3>
-        <p>${esc(f.text)}</p>
+    <div class="features why-grid">
+      ${whyFire.map((w) => `
+      <article class="feature why-card">
+        <div class="feature-icon">${icon(w.icon)}</div>
+        <p class="why-problem">${esc(w.problem)}</p>
+        <h3>${esc(w.title)}</h3>
+        <p>${esc(w.text)}</p>
       </article>`).join("")}
     </div>
   </div>
@@ -339,7 +373,7 @@ export function explore({ version, features, screenshots }) {
     <header class="section-head">
       <p class="eyebrow">spark</p>
       <h2>A cute little VS-style IDE.</h2>
-      <p>No setup marathon: install, open, F5. Debugger, designer, Markdown and raster editors, device panel — all in one window, built with .NET 10 and Avalonia.</p>
+      <p>No setup marathon: install, open, F5. Debugger, designers, Markdown and pixel editors and a device panel in one window. spark is written in fire and built by forge.</p>
     </header>
     <div class="shots">${shots}
     </div>
@@ -359,7 +393,7 @@ export function explore({ version, features, screenshots }) {
       <li><a href="docs/language/05-units.html"><span>02</span>Units</a></li>
       <li><a href="docs/language/13-ownership.html"><span>03</span>Ownership</a></li>
       <li><a href="docs/language/15-threads-and-actors.html"><span>04</span>Threads and actors</a></li>
-      <li><a href="docs/start/embedding.html"><span>05</span>Embedding in C#</a></li>
+      <li><a href="docs/packages/script.html"><span>05</span>Scripts inside your program</a></li>
     </ol>
   </div>
 </section>
@@ -464,10 +498,10 @@ export function download({ releases, version }) {
     <aside class="side-cards">
       <div class="card">
         <h3>Build from source</h3>
-        <p>Needs the .NET 10 SDK.</p>
+        <p>Needs a C compiler and make. On Windows, run build.bat with w64devkit instead.</p>
         <div class="code"><button class="copy" type="button">Copy</button><pre><code>git clone ${site.repoUrl}
 cd fire
-dotnet build fire.sln</code></pre></div>
+make   # everything into out/spark/</code></pre></div>
       </div>
       <div class="card card-warn">
         <h3>Heads-up</h3>

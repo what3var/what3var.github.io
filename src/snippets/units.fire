@@ -1,0 +1,10 @@
+print(5mm + 2cm)               // converted, then added
+print(10m / 2s)                // units divide, too
+print(2.5km:m)                 // ask for another unit
+
+float speed : km/h = 100m / 10s
+print(speed)
+
+any weight = 2kg
+try { print(1m + weight) }
+catch (UnitMismatchException e) { print(e.Message) }

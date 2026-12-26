@@ -11,7 +11,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { Marked } from "marked";
 import hljs from "highlight.js";
-import { site, docSections, screenshots, features, heroSlides } from "./src/site.config.mjs";
+import { site, docSections, screenshots, sparkSection } from "./src/site.config.mjs";
 import * as T from "./src/templates.mjs";
 import { loadNews } from "./src/news.mjs";
 
@@ -60,7 +60,6 @@ async function fetchReleases() {
 // ---------------------------------------------------------------- markdown
 function slugify(text) {
   return text.toLowerCase().trim()
-    .replace(/<[^>]+>/g, "")
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .replace(/\s/g, "-");
 }
@@ -137,14 +136,14 @@ async function main() {
   copyDir(path.join(ROOT, "src", "assets"), path.join(DIST, "assets"));
   copyDir(path.join(ROOT, "public"), DIST);
   fs.mkdirSync(path.join(DIST, "assets", "shots"), { recursive: true });
-  const shotFiles = new Set([...screenshots.map((s) => s.file), ...heroSlides.flatMap((s) => [s.shot, s.inset?.shot]).filter(Boolean)]);
+  const shotFiles = new Set([...screenshots.map((s) => s.file), ...sparkSection.shots]);
   for (const file of shotFiles) {
     const s = { file };
     const from = path.join(src, s.file);
     if (fs.existsSync(from)) fs.copyFileSync(from, path.join(DIST, "assets", "shots", path.basename(s.file)));
     else console.warn(`! screenshot missing: ${s.file}`);
   }
-  const banner = path.join(src, "logosources", "banner.png");
+  const banner = path.join(src, "images", "logosources", "banner.png");
   if (fs.existsSync(banner)) fs.copyFileSync(banner, path.join(DIST, "assets", "banner.png"));
 
   // collect doc pages
@@ -153,6 +152,7 @@ async function main() {
     let files = section.files;
     if (section.glob) {
       const dir = path.join(src, section.glob);
+      if (!fs.existsSync(dir)) { console.warn(`! docs folder missing: ${section.glob}`); section.pages = []; continue; }
       files = fs.readdirSync(dir).filter((f) => f.endsWith(".md"))
         .sort((a, b) => (a === "README.md" ? -1 : b === "README.md" ? 1 : a.localeCompare(b)))
         .filter((f) => !(section.exclude || []).includes(f))
@@ -172,6 +172,7 @@ async function main() {
     }
   }
   const pageBySource = new Map(pages.map((p) => [p.source, p]));
+  pageBySource.set("docs/README.md", { out: "docs/index.html" }); // the start page of the docs is the site's own
 
   // render doc pages
   pages.forEach((page, i) => {
@@ -185,20 +186,21 @@ async function main() {
       editUrl: `${site.repoUrl}/blob/master/${encodeURI(page.source)}`,
     }));
   });
-  write("docs/index.html", T.docsIndex({ sections: docSections }));
+  const sections = docSections.filter((s) => s.pages.length);
+  write("docs/index.html", T.docsIndex({ sections }));
 
   // landing + download
   const releases = await fetchReleases();
   // the version on the buttons: the latest release, or the version of the
   // installer script in fire while the release lookup is not available
-  const setup = path.join(src, "setup.iss");
+  const setup = path.join(src, "setup-fire.iss");
   const version = releases[0]?.tag_name
     ?? (fs.existsSync(setup) && fs.readFileSync(setup, "utf8").match(/#define\s+MyAppVersion\s+"([^"]+)"/)?.[1])
     ?? "alpha";
   const news = loadNews(path.join(ROOT, "news"), releases, new Marked({ gfm: true }));
   write("index.html", T.home({ version, news, fireRoot: src }));
   // (only the screenshots the fire checkout has: a new one shows once it is on fire's default branch)
-  write("explore.html", T.explore({ version, features, screenshots: screenshots.filter((s) => fs.existsSync(path.join(src, s.file))) }));
+  write("explore.html", T.explore({ version, screenshots: screenshots.filter((s) => fs.existsSync(path.join(src, s.file))) }));
   write("news.html", T.newsPage({ news }));
   write("download.html", T.download({ releases, version }));
   // 404.html is served for any path, so it needs absolute links. BASE_PATH is

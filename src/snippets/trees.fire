@@ -1,0 +1,17 @@
+#import "linq"
+
+class Person {
+    public int age
+    public string name
+    construct(string n, int a) { this.name = n; this.age = a }
+}
+class Translator<T> {
+    public string Show(lambda expression<T> e) { return e.ToString() }
+}
+
+var people = [new Person("Anna", 34), new Person("Ben", 12)]
+var min = 18
+foreach (p in people.Where(p => p.age >= min)) { print(p.name) }
+
+// the same lambda, as a tree you can read and translate
+print(new Translator<Person>().Show(p => p.age >= min))

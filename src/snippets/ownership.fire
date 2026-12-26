@@ -1,0 +1,17 @@
+class Part {
+    string name
+    construct(string n) { this.name = n }
+    destruct() { print("- " + this.name) }
+}
+class Robot {
+    Part arm = new Part("arm")     // owned by the robot
+    Part tool
+    construct(Part t) { this.tool = take t }
+    destruct() { print("- robot") }
+}
+{
+    var drill = new Part("drill")
+    var robot = new Robot(take drill)   // handed over
+    print("working")
+}                                       // the owner ends here
+print("all gone")
