@@ -194,9 +194,8 @@ async function main() {
   // the version on the buttons: the latest release, or the version of the
   // installer script in fire while the release lookup is not available
   const setup = path.join(src, "setup-fire.iss");
-  const version = releases[0]?.tag_name
-    ?? (fs.existsSync(setup) && fs.readFileSync(setup, "utf8").match(/#define\s+MyAppVersion\s+"([^"]+)"/)?.[1])
-    ?? "alpha";
+  const setupVersion = fs.existsSync(setup) ? fs.readFileSync(setup, "utf8").match(/#define\s+MyAppVersion\s+"([^"]+)"/)?.[1] : undefined;
+  const version = releases[0]?.tag_name ?? setupVersion ?? "alpha";
   const news = loadNews(path.join(ROOT, "news"), releases, new Marked({ gfm: true }));
   write("index.html", T.home({ version, news, fireRoot: src }));
   // (only the screenshots the fire checkout has: a new one shows once it is on fire's default branch)
