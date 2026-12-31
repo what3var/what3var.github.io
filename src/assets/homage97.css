@@ -1,0 +1,106 @@
+/* The home page for the birthday of Office 97 (src/homage97.mjs). It stands alone: style.css is not loaded. */
+*, *::before, *::after { box-sizing: border-box; }
+:root { color-scheme: light; --face: #c0c0c0; --lite: #fff; --dark: #808080; --ui: 13px/1.3 Tahoma, "MS Sans Serif", Verdana, "DejaVu Sans", sans-serif; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--dark); color: #000; font: var(--ui); }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, pre:focus-visible, .scroll:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+header { position: sticky; top: 0; z-index: 5; background: var(--face); padding: 3px 3px 0; box-shadow: 0 1px 0 #000; }
+.title { display: flex; align-items: center; gap: 6px; background: #000080; color: #fff; font-weight: bold; padding: 3px 4px; }
+.title span { flex: 1; }
+.close { display: grid; place-items: center; width: 24px; height: 20px; background: var(--face); color: #000; text-decoration: none; font: bold 17px/1 Arial, sans-serif; }
+.title .close:focus-visible { outline-color: #fff; }
+.close, .drop, .tool:hover, .status, .icons a:hover { box-shadow: inset 1px 1px 0 var(--lite), inset -1px -1px 0 var(--dark); }
+.menus { display: flex; padding: 2px 0; }
+.menus details { position: relative; }
+.menus summary { list-style: none; padding: 5px 9px; cursor: default; user-select: none; }
+.menus summary::-webkit-details-marker { display: none; }
+.menus summary::first-letter { text-decoration: underline; }
+.menus summary:hover { box-shadow: inset 1px 1px 0 var(--lite), inset -1px -1px 0 var(--dark); }
+.menus [open] summary { box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--lite); }
+.drop { position: absolute; left: 0; top: 100%; z-index: 9; min-width: 200px; background: var(--face); padding: 3px; border: 1px solid #000; }
+.drop a, .drop button { display: block; width: 100%; padding: 6px 18px; border: 0; background: none; font: inherit; color: #000; text-align: left; text-decoration: none; cursor: default; }
+.drop :is(a, button):is(:hover, :focus-visible) { background: #000080; color: #fff; }
+.bar { display: flex; align-items: center; gap: 1px; padding: 3px 2px; border-top: 1px solid var(--dark); box-shadow: inset 0 1px 0 var(--lite); }
+.bar > i, .format > i { width: 2px; height: 22px; margin: 0 5px; border-left: 1px solid var(--dark); border-right: 1px solid var(--lite); }
+.format { display: flex; align-items: center; gap: 1px; }
+.tool { display: grid; place-items: center; width: 28px; height: 26px; border: 0; background: none; color: #000; font: 15px/1 "Times New Roman", serif; }
+.tool[aria-pressed="true"] { background: #dfdfdf; box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--lite); }
+.it { font-style: italic; }
+select { height: 24px; font: inherit; background: #fff; color: #000; border: 1px solid var(--dark); border-radius: 0; margin-right: 4px; }
+
+.desk { flex: 1; padding: 22px 16px 60px; }
+.paper { position: relative; max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #000; box-shadow: 4px 4px 0 #000; padding: 48px 84px 40px; }
+h1 { margin: 0 0 10px; }
+h1 svg { display: block; width: 100%; height: auto; overflow: visible; }
+.letter { font: 17px/1.5 "Times New Roman", Tinos, "Liberation Serif", Times, serif; }
+.letter p { margin: 0 0 1em; }
+.letter a { color: #0000c8; }
+.letter h2 { font: bold 1.2em/1.3 Arial, Helvetica, sans-serif; margin: 1.7em 0 .5em; }
+.icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 1.5em 0; font: var(--ui); }
+.icons a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; background: var(--face); color: #000; text-decoration: none; text-align: center; box-shadow: inset 1px 1px 0 var(--lite), inset -1px -1px 0 #000, inset -2px -2px 0 var(--dark); }
+.icons a:active { box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 var(--lite); }
+.icons svg { width: 40px; height: 40px; }
+.icons b { display: block; font-size: 15px; color: #0000c8; text-decoration: underline; }
+.icons small { font-size: 12px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .94em; line-height: 1.35; }
+thead { background: #000080; color: #fff; }
+th, td { padding: 6px 9px; text-align: left; vertical-align: top; border: 1px solid #000; }
+tbody tr:nth-child(even) { background: #e4e4e4; }
+tbody th { white-space: nowrap; }
+pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid #000; background: #f4f4f4; font: 14px/1.5 "Courier New", "Liberation Mono", monospace; }
+pre.out { margin: -1px 0 1em; background: #fff; }
+.typo { text-decoration: underline wavy #e00000 1px; text-underline-offset: 3px; }
+.yours { min-height: 5.500em; margin: 0 0 1.500em; padding: 8px 10px; border: 1px dashed var(--dark); outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.yours:focus { border: 1px solid #000080; }
+.ps { font-size: .94em; }
+.paper footer { margin-top: 36px; padding-top: 10px; border-top: 1px solid #000; font-size: 12px; line-height: 1.5; color: #444; }
+.paper footer a { color: #0000c8; }
+.status { position: sticky; bottom: 0; display: flex; gap: 3px; padding: 3px; background: var(--face); }
+.status span { padding: 2px 9px; box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--lite); }
+.status .off { color: var(--dark); }
+
+.assistant { position: fixed; right: 26px; bottom: 34px; z-index: 7; width: 270px; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+.assistant > * { pointer-events: auto; }
+.balloon { position: relative; width: 100%; margin-bottom: 14px; padding: 12px 14px; background: #ffffcc; border: 1px solid #000; border-radius: 9px; }
+.balloon::before, .balloon::after { content: ""; position: absolute; right: 52px; top: 100%; border: solid transparent; border-width: 15px 0 0 15px; border-top-color: #000; }
+.balloon::after { right: 53px; top: calc(100% - 1.500px); border-width: 13px 0 0 13px; border-top-color: #ffffcc; }
+.balloon p { margin: 0 0 8px; font-weight: bold; }
+.balloon p.plain { font-weight: normal; }
+.balloon :is(a, button) { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 2px; border: 0; background: none; font: inherit; color: #000; text-align: left; text-decoration: none; cursor: pointer; }
+.balloon :is(a, button)::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9fc0ff, #1c3fd0 60%); }
+.balloon :is(a, button):hover { text-decoration: underline; }
+.figure { padding: 0; border: 0; background: none; cursor: pointer; }
+.clip { display: block; overflow: visible; width: 106px; height: 150px; }
+.body { transform-origin: 60px 160px; animation: breathe 3s ease-in-out infinite; }
+.flame { transform-origin: 60px 42px; animation: flicker .9s ease-in-out infinite alternate; }
+.eyes { transform-origin: 60px 82px; animation: blink 4.3s infinite; }
+.pupils { transition: transform .12s; }
+.hop .clip { animation: hop .55s ease-out; }
+@keyframes breathe { 50% { transform: scaleY(1.025) rotate(1.2deg); } }
+@keyframes flicker { from { transform: skewX(-5deg); } to { transform: skewX(6deg) scaleY(1.1); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+@keyframes hop { 30% { transform: translateY(-22px) rotate(-7deg); } 60% { transform: translateY(0) rotate(5deg); } }
+
+@media (min-width: 1000px) and (max-width: 1399px) { .paper { margin-left: max(0px, calc(100vw - 1150px)); margin-right: 310px; padding-inline: 60px; } }
+@media (max-width: 999px) {
+  .paper { padding: 26px 20px 30px; box-shadow: none; }
+  .desk { padding: 10px 8px 200px; }
+  .format { display: none; }
+  .tool { width: 38px; height: 34px; }
+  .menus summary { padding: 9px 12px; }
+  .close { width: 32px; height: 28px; }
+  .status { display: none; }
+  .assistant { right: 10px; bottom: 10px; width: min(270px, calc(100vw - 20px)); }
+  .clip { width: 72px; height: 102px; }
+  .balloon::before { right: 36px; } .balloon::after { right: 37px; }
+}
+@media (max-width: 560px) {
+  .icons { grid-template-columns: 1fr; }
+  .icons a { flex-direction: row; text-align: left; padding: 10px 12px; }
+  .icons svg { flex: none; width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .body, .flame, .eyes, .hop .clip { animation: none; } .pupils { transition: none; } }
+@media print { header, .status, .assistant { display: none; } }

@@ -11,8 +11,9 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { Marked } from "marked";
 import hljs from "highlight.js";
-import { site, docSections, screenshots, sparkSection, simulationSection } from "./src/site.config.mjs";
+import { site, docSections, homage, screenshots, sparkSection, simulationSection } from "./src/site.config.mjs";
 import * as T from "./src/templates.mjs";
+import { homage97 } from "./src/homage97.mjs";
 import { loadNews } from "./src/news.mjs";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -198,7 +199,12 @@ async function main() {
   const setupVersion = fs.existsSync(setup) ? fs.readFileSync(setup, "utf8").match(/#define\s+MyAppVersion\s+"([^"]+)"/)?.[1] : undefined;
   const version = releases[0]?.tag_name ?? setupVersion ?? "alpha";
   const news = loadNews(path.join(ROOT, "news"), releases, new Marked({ gfm: true }));
-  write("index.html", T.home({ version, news, fireRoot: src }));
+  const today = new Date().toISOString().slice(0, 10);
+  const dressedUp = process.env.HOMAGE ? process.env.HOMAGE !== "0" : today <= homage.until;
+  const home = T.home({ version, news, fireRoot: src });
+  write("index.html", dressedUp ? homage97({ version, news }) : home);
+  // (always there: links to it from the time of the birthday page go on working)
+  write("home.html", home);
   // (only the screenshots the fire checkout has: a new one shows once it is on fire's default branch)
   write("explore.html", T.explore({ version, screenshots: screenshots.filter((s) => fs.existsSync(path.join(src, s.file))) }));
   write("news.html", T.newsPage({ news }));
