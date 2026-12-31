@@ -1,0 +1,14 @@
+record Point {
+    public int x
+    public int y
+    construct(int x, int y) { this.x = x; this.y = y }
+}
+var a = new Point(1, 2)
+var b = a with { .x = 5 }       // a changed copy
+
+print(b.x + " " + b.y + " " + a.x)
+print(a == new Point(1, 2))     // equal by content
+
+var names = new Dictionary<Point, string>()
+names[a] = "start"
+print(names[new Point(1, 2)])

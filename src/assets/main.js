@@ -69,128 +69,66 @@
     });
   }
 
-  // ---------------------------------------------------------------- rotating hero
-  // Every slide is in the HTML; this only switches them. The change is covered by a
-  // grid of pixels in the logo's colours that appear and vanish in random order.
-  const hero = $("[data-hero]");
-  if (hero) {
-    const groups = $$("[data-slides]", hero).map((el) => ({ el, slides: $$(":scope > .slide", el), canvas: $(":scope > .pixels", el) }));
-    const dots = $$("[data-goto]", hero);
-    const pauseBtn = $("[data-pause]", hero);
-    const count = groups[0].slides.length;
-    const interval = +hero.dataset.interval || 8000;
+  // home page: mark the feature in view in the list beside the chapters
+  const tour = $("[data-tour]");
+  if (tour && "IntersectionObserver" in window) {
+    const links = new Map($$("a", tour).map((a) => [a.hash.slice(1), a]));
+    const list = $("ul", tour);
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a, id) => { if (id === e.target.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      // on a phone the list is a strip that scrolls sideways
+      const a = links.get(e.target.id);
+      list.scrollLeft = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
+    }), { rootMargin: "-35% 0px -60% 0px" });
+    links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // home page: a small pixel fire at the foot of the hero, in the colours of the logo.
+  // Heat rises from the bottom row, cools down and drifts. It rests when it is out of
+  // sight, and stands still for people who prefer reduced motion.
+  const fire = $("[data-fire]");
+  if (fire) {
+    const COLORS = ["#4a1270", "#6a0d91", "#7a10b8", "#8a1080", "#c41ac4", "#ff4070", "#d03a60", "#f06830", "#f8a820", "#f8e050"];
+    const CELL = 8, MAX = 30;
+    const ctx = fire.getContext("2d");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const PALETTE = ["#4a1270", "#6a0d91", "#7a10b8", "#8a1080", "#c41ac4", "#ff4070", "#d03a60", "#f06830", "#f8a820", "#f8e050"];
-    const CELL = 18;
-    let current = 0, elapsed = 0, last = 0, busy = false;
-    let userPaused = false, hover = false, focus = false;
-
-    $("[data-slide-ctrl]", hero).hidden = false;
-
-    // the part of the group that changes: the slide itself, or the window inside it
-    const box = (slide) => $(".window", slide) || slide;
-
-    function setActive(group, i) {
-      group.slides.forEach((s, n) => {
-        const on = n === i;
-        s.classList.toggle("is-active", on);
-        s.toggleAttribute("inert", !on);
-        if (on) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
-      });
-    }
-
-    function pixelSwap(group, from, to, delay) {
-      return new Promise((resolve) => {
-        const { el, canvas } = group;
-        const host = el.getBoundingClientRect();
-        // cover the union of the outgoing and the incoming content
-        group.slides[to].style.visibility = "hidden";
-        group.slides[to].classList.add("is-active");
-        const a = box(group.slides[from]).getBoundingClientRect();
-        const b = box(group.slides[to]).getBoundingClientRect();
-        group.slides[to].classList.remove("is-active");
-        group.slides[to].style.visibility = "";
-        const area = {
-          x: Math.min(a.left, b.left) - host.left, y: Math.min(a.top, b.top) - host.top,
-          w: Math.max(a.right, b.right) - Math.min(a.left, b.left), h: Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top),
-        };
-        const dpr = window.devicePixelRatio || 1;
-        const cw = canvas.clientWidth, ch = canvas.clientHeight;
-        canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-        const ctx = canvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const off = 6; // the canvas sticks out 6px on every side
-        const cols = Math.ceil(area.w / CELL), rows = Math.ceil(area.h / CELL);
-        const cells = [];
-        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-          cells.push({
-            x: off + area.x + x * CELL, y: off + area.y + y * CELL,
-            on: Math.random(), off: Math.random(),
-            c: PALETTE[(Math.random() * PALETTE.length) | 0],
-          });
-        }
-        // every pixel flashes in a flame colour when it flips, then shows the background:
-        // a glowing edge burns over the old content and away from the new one
-        const css = getComputedStyle(document.documentElement);
-        const bg = (group.el.dataset.slides === "visual" ? css.getPropertyValue("--code-bg") : css.getPropertyValue("--bg")).trim();
-        const IN = 460, HOLD = 60, OUT = 520, FLASH = 150;
-        let start = 0, swapped = false;
-        const frame = (now) => {
-          if (!start) start = now;
-          const t = now - start;
-          ctx.clearRect(0, 0, cw, ch);
-          if (!swapped && t >= IN) { setActive(group, to); swapped = true; }
-          for (const c of cells) {
-            const tOn = c.on * (IN - FLASH);
-            const tOff = IN + HOLD + c.off * (OUT - FLASH) + FLASH;
-            if (t < tOn || t >= tOff) continue;
-            const flash = t - tOn < FLASH || tOff - t < FLASH;
-            ctx.fillStyle = flash ? c.c : bg;
-            ctx.fillRect(c.x, c.y, flash ? CELL - 2 : CELL, flash ? CELL - 2 : CELL);
-          }
-          if (t < IN + HOLD + OUT) requestAnimationFrame(frame);
-          else { ctx.clearRect(0, 0, cw, ch); resolve(); }
-        };
-        setTimeout(() => requestAnimationFrame(frame), delay);
-      });
-    }
-
-    async function go(to) {
-      if (busy || to === current) return;
-      busy = true;
-      const from = current;
-      current = to;
-      elapsed = 0;
-      dots.forEach((d, n) => { d.toggleAttribute("aria-current", n === to); d.style.removeProperty("--p"); });
-      if (reduced.matches) groups.forEach((g) => setActive(g, to));
-      else await Promise.all(groups.map((g, n) => pixelSwap(g, from, to, n * 140)));
-      busy = false;
-    }
-
-    const paused = () => userPaused || hover || focus || document.hidden || reduced.matches;
-    const tick = (now) => {
-      const dt = last ? now - last : 0;
-      last = now;
-      if (!busy && !paused()) {
-        elapsed += dt;
-        dots[current].style.setProperty("--p", `${Math.min(100, (elapsed / interval) * 100)}%`);
-        if (elapsed >= interval) go((current + 1) % count);
+    let cols = 0, rows = 0, heat = new Float32Array(0), visible = true, last = 0, running = false;
+    const step = () => {
+      for (let x = 0; x < cols; x++) heat[(rows - 1) * cols + x] = MAX * (0.55 + Math.random() * 0.45);
+      for (let y = 0; y < rows - 1; y++) for (let x = 0; x < cols; x++) {
+        const from = Math.min(cols - 1, Math.max(0, x + ((Math.random() * 3) | 0) - 1));
+        heat[y * cols + x] = Math.max(0, heat[(y + 1) * cols + from] - Math.random() * (MAX / rows) * 2.6);
       }
-      requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
-
-    dots.forEach((d) => d.addEventListener("click", () => go(+d.dataset.goto)));
-    pauseBtn.addEventListener("click", () => {
-      userPaused = !userPaused;
-      pauseBtn.setAttribute("aria-pressed", userPaused);
-      pauseBtn.setAttribute("aria-label", userPaused ? "Play the slides" : "Pause the slides");
-    });
-    const grid = $(".hero-grid", hero);
-    grid.addEventListener("mouseenter", () => { hover = true; });
-    grid.addEventListener("mouseleave", () => { hover = false; });
-    grid.addEventListener("focusin", () => { focus = true; });
-    grid.addEventListener("focusout", (e) => { if (!grid.contains(e.relatedTarget)) focus = false; });
+    const draw = () => {
+      ctx.clearRect(0, 0, cols, rows);
+      for (let i = 0; i < heat.length; i++) {
+        const c = Math.floor((heat[i] / MAX) * COLORS.length);
+        if (c < 1) continue;
+        ctx.fillStyle = COLORS[Math.min(c, COLORS.length) - 1];
+        ctx.fillRect(i % cols, (i / cols) | 0, 1, 1);
+      }
+    };
+    const loop = (now) => {
+      if (!visible || document.hidden || reduced.matches) { running = false; return; }
+      if (now - last > 70) { last = now; step(); draw(); }
+      requestAnimationFrame(loop);
+    };
+    const start = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    const size = () => {
+      const c = Math.ceil(fire.clientWidth / CELL), r = Math.ceil(fire.clientHeight / CELL);
+      if (c === cols && r === rows) return;
+      cols = fire.width = c; rows = fire.height = r;
+      heat = new Float32Array(cols * rows);
+      for (let i = 0; i < rows * 2; i++) step();
+      draw();
+    };
+    size();
+    addEventListener("resize", size);
+    document.addEventListener("visibilitychange", start);
+    reduced.addEventListener("change", start);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(fire);
   }
 
   // docs search over a static JSON index (built at deploy time)

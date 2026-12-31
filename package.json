@@ -4,6 +4,7 @@
   "description": "Website for the fire language and the spark IDE",
   "scripts": {
     "build": "node build.mjs",
+    "snippets": "node scripts/snippets.mjs",
     "serve": "npx --yes serve@14 dist -l 4321",
     "dev": "node build.mjs && npx --yes serve@14 dist -l 4321"
   },

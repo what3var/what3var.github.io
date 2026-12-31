@@ -1,0 +1,16 @@
+class Job {
+    public int n
+    construct(int n) { this.n = n }
+}
+var jobs = new Channel<Job>(4)
+var results = new Channel<int>()
+
+fire with jobs, results {
+    foreach (job in jobs) { results.Send(job.n * job.n) }
+    results.Close()
+}
+
+for (int i = 1; i <= 3; i++) { jobs.Send(new Job(i)) }
+jobs.Close()
+
+foreach (r in results) { print(r) }

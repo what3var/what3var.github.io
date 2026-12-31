@@ -23,9 +23,8 @@ jobs:
           sparse-checkout: |
             docs
             screenshots
-            src/fire.Editor/Help
-            src/fire.Project/Samples
-            logosources
+            samples
+            images/logosources
       - uses: actions/setup-node@v4
         with:
           node-version: 22

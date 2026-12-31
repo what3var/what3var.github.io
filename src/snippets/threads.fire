@@ -1,0 +1,20 @@
+#import "time"
+
+class Counter { public int Value = 10 }
+var counter = new Counter()
+
+fire taking counter {           // a thread with its own copy
+    counter.Value += 5
+    sync counter                // written back
+}
+Sleep(100ms)
+print(counter.Value)
+
+class Work {
+    public static int Square(int n) { Sleep(50ms); return n * n }
+}
+var r = await [Work.Square(3), Work.Square(4)]
+print(r[0] + r[1])
+
+try { await Work.Square(5) until 10ms }
+catch (TimeoutException e) { print("too slow") }

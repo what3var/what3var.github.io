@@ -1,0 +1,5 @@
+var distance = 42km
+var time = 210min
+
+print(distance / time!float:h)     // how fast?
+print(time / distance)             // what pace?

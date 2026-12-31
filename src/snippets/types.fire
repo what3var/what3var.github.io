@@ -1,0 +1,12 @@
+class Sensor {
+    public string name             // may be undefined
+    public defined float : m range    // never is: starts at 0m
+}
+var s = new Sensor()
+print(s.range)
+print(s.name ?? "unnamed")
+
+var count = 3                   // an int, for good
+byte small = 250
+try { small += 10 }
+catch (OverflowException e) { print("caught: " + e.Message) }
