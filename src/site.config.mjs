@@ -110,8 +110,8 @@ export const targets = [
 // {word} in a title gets the flame gradient. `code` names a program in src/snippets: the
 // page shows <name>.fire and what it prints (<name>.out, written by `npm run snippets`).
 
-// The home page dresses up for the birthday of Office 97 (src/homage97.mjs) up to and including this day (UTC); the
-// nightly build then puts the usual one back. HOMAGE=0 or HOMAGE=1 decides it for a local build.
+// For the birthday of Office 97 the campfire (src/campfire.mjs) comes before the home page, up to and including this day (UTC);
+// the nightly build then takes it away. HOMAGE=0 or HOMAGE=1 decides it for a local build.
 export const homage = { until: "2027-01-31" };
 
 export const hero = {

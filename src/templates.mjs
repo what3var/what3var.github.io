@@ -52,7 +52,10 @@ export const icon = (name, cls = "icon") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ""}</svg>`;
 
 // ---------------------------------------------------------------- layout
-function layout({ out, title, description = site.tagline, body, active = "", bodyClass = "", rootPrefix }) {
+let homeHref = "index.html";
+export const setHome = (href) => { homeHref = href; };
+
+export function layout({ out, title, description = site.tagline, body, active = "", bodyClass = "", rootPrefix, head = "" }) {
   const r = rootPrefix ?? root(out);
   const links = nav.map((n) => {
     const on = active && n.href.startsWith(active);
@@ -70,14 +73,14 @@ function layout({ out, title, description = site.tagline, body, active = "", bod
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${r}assets/banner.png">
 <link rel="icon" href="${r}assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${r}assets/style.css">
+<link rel="stylesheet" href="${r}assets/style.css">${head && `\n${head}`}
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="${bodyClass}" data-root="${r}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="${r}index.html"><img src="${r}assets/logo.svg" alt="" width="18" height="24"><span>fire</span></a>
+    <a class="brand" href="${r}${homeHref}"><img src="${r}assets/logo.svg" alt="" width="18" height="24"><span>fire</span></a>
     <nav class="mainnav" id="mainnav">${links}</nav>
     <div class="topbar-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search docs">${icon("search")}<span>Search</span><kbd>/</kbd></button>

@@ -12,7 +12,7 @@ src/site.config.mjs    content & structure: nav, hero, language chapters, screen
 src/snippets/          the programs of the home page (*.fire) and what they print (*.out)
 scripts/snippets.mjs   runs the snippets with forge and writes or checks the *.out files
 src/templates.mjs      page templates (layout, home, download, docs)
-src/homage97.mjs       the home page for the 30th birthday of Office 97, until `homage.until` in site.config.mjs
+src/campfire.mjs       the page before the home page for the 30th birthday of Office 97, until `homage.until` in site.config.mjs
 src/biscuit.mjs        draws a .biscuit circuit as SVG (home page)
 src/assets/            style.css, main.js, logo.svg
 public/                copied 1:1 into dist/ (favicon, CNAME …)

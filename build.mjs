@@ -13,7 +13,7 @@ import { Marked } from "marked";
 import hljs from "highlight.js";
 import { site, docSections, homage, screenshots, sparkSection, simulationSection } from "./src/site.config.mjs";
 import * as T from "./src/templates.mjs";
-import { homage97 } from "./src/homage97.mjs";
+import { campfire } from "./src/campfire.mjs";
 import { loadNews } from "./src/news.mjs";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
@@ -130,6 +130,9 @@ function copyDir(from, to) {
 }
 
 async function main() {
+  const today = new Date().toISOString().slice(0, 10);
+  const birthday = process.env.HOMAGE ? process.env.HOMAGE !== "0" : today <= homage.until;
+  if (birthday) T.setHome("home.html"); // the brand leads past the campfire
   const src = fireSource();
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
@@ -199,11 +202,9 @@ async function main() {
   const setupVersion = fs.existsSync(setup) ? fs.readFileSync(setup, "utf8").match(/#define\s+MyAppVersion\s+"([^"]+)"/)?.[1] : undefined;
   const version = releases[0]?.tag_name ?? setupVersion ?? "alpha";
   const news = loadNews(path.join(ROOT, "news"), releases, new Marked({ gfm: true }));
-  const today = new Date().toISOString().slice(0, 10);
-  const dressedUp = process.env.HOMAGE ? process.env.HOMAGE !== "0" : today <= homage.until;
   const home = T.home({ version, news, fireRoot: src });
-  write("index.html", dressedUp ? homage97({ version, news }) : home);
-  // (always there: links to it from the time of the birthday page go on working)
+  write("index.html", birthday ? campfire() : home);
+  // (always there: links to it from the time of the campfire go on working)
   write("home.html", home);
   // (only the screenshots the fire checkout has: a new one shows once it is on fire's default branch)
   write("explore.html", T.explore({ version, screenshots: screenshots.filter((s) => fs.existsSync(path.join(src, s.file))) }));
