@@ -11,7 +11,7 @@ export function campfire() {
   <canvas role="img" aria-label="At night, a paper clip with eyes and a small flame on its head sits at a campfire. It spears documents from a heap with a stick and roasts them, one after the other."></canvas>
   <div class="camp-copy">
     <h1>30 years of <em>helping</em>.</h1>
-    <p>Office 97 turns 30, and so does its paper clip. It looks like it found a hobby.</p>
+    <p>Office 97 turns 30, and so does its paper clip. It looks like it found a new home.</p>
     <div class="camp-actions">
       <a class="btn btn-primary" href="home.html">Continue to fire ${icon("arrow")}</a>
       <label class="btn btn-ghost" tabindex="0" data-own hidden>Bring your own file<input type="file" tabindex="-1" data-file></label>
@@ -26,7 +26,7 @@ export function campfire() {
 </section>`;
   return layout({
     out: "index.html", title: "fire: 30 years of helping", bodyClass: "page-camp", body,
-    description: "Office 97 turns 30. Its paper clip has found a hobby.",
+    description: "Office 97 turns 30. Its paper clip has found a new home.",
     head: `<link rel="stylesheet" href="assets/campfire.css">\n<script src="assets/campfire.js" defer></script>`,
   });
 }
