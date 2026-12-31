@@ -82,10 +82,10 @@ export const honest = {
 
 // "Build what you want" on the explore page: what a program can be, and the imports that get you there
 export const buildWhat = [
-  { icon: "desktop", title: "Desktop", text: "Windows and dialogs in code or in .fxml markup, designed visually in spark.", imports: ["ui", "dialogs", "ui.docking"] },
+  { icon: "desktop", title: "Desktop", text: "Windows and dialogs in code or in .fxml markup, designed visually in spark, with an installer from a template.", imports: ["ui", "dialogs", "ui.docking"] },
   { icon: "terminal", title: "Console", text: "Tools and scripts that start in an instant, with colours, cursor and single keys in the terminal.", imports: ["io", "process", "console"] },
   { icon: "globe", title: "Web", text: "An HTTP server with a Blazor-inspired page framework: your FXML views as web pages, their events over a WebSocket.", imports: ["http", "http.pages", "data"] },
-  { icon: "devices", title: "Devices", text: "GPIO, I²C, SPI, USB and serial ports — and an ESP32* on Wi-Fi.", imports: ["gpio", "i2c", "wifi"] },
+  { icon: "devices", title: "Devices", text: "GPIO, I²C, SPI, USB and serial ports — simulated on your desk, or on an ESP32* on Wi-Fi.", imports: ["gpio", "i2c", "wifi"] },
   { icon: "cube", title: "Games & 3D", text: "Scenes, terrain, effects and physics — from the GPU down to a 16-bit software renderer.", imports: ["scene3d", "scene3d.physics"] },
   { icon: "brain", title: "AI, on your machine", text: "A small language model on the CPU, agents with tools, MCP client and server — nothing leaves the computer.", imports: ["ai", "ai.agent", "mcp"] },
   { icon: "wave", title: "Circuits & sound", text: "Simulate circuits and hear them, play tracker modules, record and output audio.", imports: ["circuits", "audio", "tracker"] },
@@ -190,6 +190,14 @@ export const sparkSection = {
   shots: ["screenshots/6.png", "screenshots/3.png", "screenshots/8.png"],
 };
 
+export const simulationSection = {
+  title: "No board? Press {F5} anyway.",
+  text: "The simulation in spark wires your program to a circuit on the screen. Its pins light the lamps, the button and the knob steer the program, and the oscilloscope shows what the PWM really does. GPIO, I²C and SPI, in the VM and in a native debug build.",
+  docs: "docs/tools/spark.html#the-simulation",
+  shot: "docs/images/spark-simulation-debug-dark.png",
+  alt: "spark: the sample TrafficLight under the debugger, with lamps, a digit, an oscilloscope, a button and a knob",
+};
+
 export const circuitSection = {
   title: "Blurring {boundaries}.",
   text: "Draw a circuit, watch it run, then use it from your code: the drawing is compiled into a class. This one is a fuzz pedal, and the melody goes through it sample by sample. Your FIR filter is cool? So is my RC network. 🙂",
@@ -209,6 +217,7 @@ fuzz.C1.Capacitance = 100nF  // darker, please`,
 
 export const screenshots = [
   { file: "screenshots/6.png", title: "Debugger", text: "Stopped at a breakpoint, with the variables, the call stack and the program's memory." },
+  { file: "docs/images/spark-simulation-debug-dark.png", title: "Simulation", text: "A program under the debugger drives lamps and reads a button, no board needed." },
   { file: "screenshots/1.png", title: "Welcome", text: "spark greets you with recent solutions and a quick start." },
   { file: "screenshots/2.png", title: "Samples", text: "Runnable samples for the language and the libraries." },
   { file: "screenshots/3.png", title: "FXML designer", text: "Design windows and dialogs in .fxml markup, with the result next to it." },

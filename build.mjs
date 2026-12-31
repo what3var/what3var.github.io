@@ -11,7 +11,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { Marked } from "marked";
 import hljs from "highlight.js";
-import { site, docSections, screenshots, sparkSection } from "./src/site.config.mjs";
+import { site, docSections, screenshots, sparkSection, simulationSection } from "./src/site.config.mjs";
 import * as T from "./src/templates.mjs";
 import { loadNews } from "./src/news.mjs";
 
@@ -110,7 +110,8 @@ function resolveHref(href, page, pageBySource) {
   if (!href || /^(https?:|mailto:|#)/.test(href)) return href;
   const [file, hash] = href.split("#");
   const target = path.posix.normalize(path.posix.join(path.posix.dirname(page.source), decodeURIComponent(file)));
-  const hit = pageBySource.get(target);
+  // (the anchors of docs/README.md exist only on GitHub)
+  const hit = hash && target === "docs/README.md" ? undefined : pageBySource.get(target);
   if (hit) return T.rel(page.out, hit.out) + (hash ? `#${hash}` : "");
   return `${site.repoUrl}/blob/master/${encodeURI(target)}${hash ? `#${hash}` : ""}`;
 }
@@ -136,7 +137,7 @@ async function main() {
   copyDir(path.join(ROOT, "src", "assets"), path.join(DIST, "assets"));
   copyDir(path.join(ROOT, "public"), DIST);
   fs.mkdirSync(path.join(DIST, "assets", "shots"), { recursive: true });
-  const shotFiles = new Set([...screenshots.map((s) => s.file), ...sparkSection.shots]);
+  const shotFiles = new Set([...screenshots.map((s) => s.file), ...sparkSection.shots, simulationSection.shot]);
   for (const file of shotFiles) {
     const s = { file };
     const from = path.join(src, s.file);

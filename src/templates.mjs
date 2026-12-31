@@ -1,7 +1,7 @@
 import path from "node:path";
 import hljs from "highlight.js";
 import fs from "node:fs";
-import { site, nav, toolchain, hero, chapters, alsoInside, crossSection, sparkSection, circuitSection, newsOnHome, pitch, whyFire, platforms, platformFootnote, honest, buildWhat, targets, screenshots } from "./site.config.mjs";
+import { site, nav, toolchain, hero, chapters, alsoInside, crossSection, sparkSection, simulationSection, circuitSection, newsOnHome, pitch, whyFire, platforms, platformFootnote, honest, buildWhat, targets, screenshots } from "./site.config.mjs";
 import { biscuitSvg } from "./biscuit.mjs";
 
 export const esc = (s = "") => String(s)
@@ -247,7 +247,18 @@ export function home({ version, news, fireRoot }) {
   </div>
 </section>
 
-<section class="section section-alt" id="circuits">
+${has(simulationSection.shot) ? `<section class="section section-alt" id="simulation">
+  <div class="wrap split">
+    <div>
+      <h2>${flame(simulationSection.title)}</h2>
+      <p>${esc(simulationSection.text)}</p>
+      <a class="text-link" href="${simulationSection.docs}">More about the simulation ${icon("arrow")}</a>
+    </div>
+    <a class="shot-link" href="explore.html#screenshots"><img src="${shot(simulationSection.shot)}" alt="${esc(simulationSection.alt)}" loading="lazy" width="1300" height="880"></a>
+  </div>
+</section>` : ""}
+
+<section class="section" id="circuits">
   <div class="wrap split">
     <div>
       <h2>${flame(circuitSection.title)}</h2>

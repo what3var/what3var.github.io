@@ -418,6 +418,10 @@ sup { line-height: 0; }
 .spark-shots img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
 .spark-shots a:hover img { border-color: var(--accent); }
 
+#simulation .split { grid-template-columns: 1fr 1.8fr; gap: 48px; }
+.shot-link img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+.shot-link:hover img { border-color: var(--accent); }
+
 .stack { display: grid; gap: 14px; }
 .inset-body { padding: 14px 16px; background: #15121b; }
 .inset-body svg { display: block; width: 100%; height: auto; }
@@ -429,7 +433,7 @@ sup { line-height: 0; }
   .chapter-text { position: static; max-width: 640px; }
 }
 @media (max-width: 960px) {
-  #cross .split { grid-template-columns: minmax(0, 1fr); }
+  #cross .split, #simulation .split { grid-template-columns: minmax(0, 1fr); }
   .tour { padding-top: 0; }
   .tour-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .tour-nav { top: 62px; z-index: 5; margin: 0 -24px; background: var(--bg); border-bottom: 1px solid var(--border); }
